@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词掌握检查器</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- 开始页面 -->
+        <section id="start-screen" class="screen active">
+            <div class="logo-container">
+                <div class="logo">📚</div>
+                <h1>单词掌握检查器</h1>
+                <p class="subtitle">快速检测你的词汇掌握情况</p>
+            </div>
+
+            <div class="sheet-selector">
+                <h3>选择单词表</h3>
+                <div class="sheet-options">
+                    <label class="sheet-option">
+                        <input type="checkbox" id="sheet1" value="1FRX00fFTlYs5WGQWs_JfBg7P89MlP6wq-AnfR_HO1fQ" checked>
+                        <span class="checkmark"></span>
+                        <span class="sheet-name">单词表 1</span>
+                    </label>
+                    <label class="sheet-option">
+                        <input type="checkbox" id="sheet2" value="1T7M_jLbbqnw2au_OnBJLL65QzO2KFOeaWO5cg9LUjog">
+                        <span class="checkmark"></span>
+                        <span class="sheet-name">单词表 2</span>
+                    </label>
+                    <label class="sheet-option">
+                        <input type="checkbox" id="sheet3" value="1kt8Yu-fFxmPobz1FH0Z_OnSIFInRaPvvUjVEK-tGMTg">
+                        <span class="checkmark"></span>
+                        <span class="sheet-name">单词表 3</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="mode-selector">
+                <h3>检查模式</h3>
+                <div class="mode-options">
+                    <button class="mode-btn active" data-mode="word-only">
+                        <span class="mode-icon">🔤</span>
+                        <span class="mode-text">只看单词</span>
+                        <span class="mode-desc">看单词判断是否认识</span>
+                    </button>
+                    <button class="mode-btn" data-mode="word-meaning">
+                        <span class="mode-icon">📖</span>
+                        <span class="mode-text">单词+释义</span>
+                        <span class="mode-desc">同时显示中文释义</span>
+                    </button>
+                </div>
+            </div>
+
+            <button id="start-btn" class="primary-btn">
+                <span>开始检查</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
+                </svg>
+            </button>
+
+            <div class="cache-status" id="cache-status">
+                <p class="cache-info">
+                    <span class="cache-icon">💾</span>
+                    <span id="cache-text">正在检查缓存...</span>
+                </p>
+                <button id="refresh-cache-btn" class="text-btn hidden">
+                    <span>🔄 刷新单词表</span>
+                </button>
+            </div>
+
+            <div id="resume-prompt" class="resume-prompt hidden">
+                <p>检测到上次未完成的检查</p>
+                <div class="resume-buttons">
+                    <button id="resume-btn" class="secondary-btn">继续上次</button>
+                    <button id="restart-btn" class="text-btn">重新开始</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 加载页面 -->
+        <section id="loading-screen" class="screen">
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <p class="loading-text">正在加载单词列表...</p>
+                <p class="loading-progress" id="loading-progress"></p>
+            </div>
+        </section>
+
+        <!-- 检查页面 -->
+        <section id="check-screen" class="screen">
+            <div class="check-header">
+                <div class="progress-info">
+                    <span id="current-index">0</span>
+                    <span class="divider">/</span>
+                    <span id="total-words">0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="stats-mini">
+                    <span class="stat known">✓ <span id="known-count">0</span></span>
+                    <span class="stat unknown">✗ <span id="unknown-count">0</span></span>
+                </div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button id="prev-btn" class="nav-btn">
+                    <span class="btn-icon">←</span>
+                    <span class="btn-text">上一个</span>
+                </button>
+                <button id="undo-btn" class="nav-btn">
+                    <span class="btn-icon">↶</span>
+                    <span class="btn-text">撤销</span>
+                </button>
+                <button id="next-btn" class="nav-btn">
+                    <span class="btn-icon">→</span>
+                    <span class="btn-text">下一个</span>
+                </button>
+            </div>
+
+            <div class="word-card-container">
+                <div class="word-card" id="word-card">
+                    <div class="word-rank" id="word-rank">#1</div>
+                    <div class="word-text" id="word-text">Hello</div>
+                    <div class="word-meaning hidden" id="word-meaning">你好</div>
+                    <div class="word-context hidden" id="word-context"></div>
+
+                    <!-- 额外字段显示区域 -->
+                    <div class="word-metadata hidden" id="word-metadata">
+                        <div class="metadata-item" id="frequency-item">
+                            <span class="metadata-label">📊 词频</span>
+                            <span class="metadata-value" id="word-frequency"></span>
+                        </div>
+                        <div class="metadata-item" id="years-item">
+                            <span class="metadata-label">📅 出现年份</span>
+                            <span class="metadata-value" id="word-years"></span>
+                        </div>
+                        <div class="metadata-item" id="expert-note-item">
+                            <span class="metadata-label">💡 专家建议</span>
+                            <span class="metadata-value" id="word-expert-note"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="unknown-btn" class="action-btn unknown-btn">
+                    <span class="btn-icon">✗</span>
+                    <span class="btn-text">不认识</span>
+                </button>
+                <button id="show-meaning-btn" class="action-btn show-btn">
+                    <span class="btn-icon">👁</span>
+                    <span class="btn-text">显示释义</span>
+                </button>
+                <button id="known-btn" class="action-btn known-btn">
+                    <span class="btn-icon">✓</span>
+                    <span class="btn-text">认识</span>
+                </button>
+            </div>
+
+            <div class="keyboard-hints">
+                <span>快捷键: <kbd>→</kbd><kbd>←</kbd> 导航 | <kbd>Enter</kbd> 切换状态 | <kbd>空格</kbd> 释义</span>
+            </div>
+        </section>
+
+        <!-- 结果页面 -->
+        <section id="result-screen" class="screen">
+            <div class="result-header">
+                <h2>检查完成！</h2>
+                <div class="result-summary">
+                    <div class="summary-card total">
+                        <div class="summary-number" id="result-total">0</div>
+                        <div class="summary-label">总单词数</div>
+                    </div>
+                    <div class="summary-card known">
+                        <div class="summary-number" id="result-known">0</div>
+                        <div class="summary-label">已掌握</div>
+                    </div>
+                    <div class="summary-card unknown">
+                        <div class="summary-number" id="result-unknown">0</div>
+                        <div class="summary-label">未掌握</div>
+                    </div>
+                </div>
+                <div class="mastery-rate">
+                    <div class="rate-circle">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="rate-bg" cx="50" cy="50" r="45" />
+                            <circle class="rate-fill" id="rate-circle" cx="50" cy="50" r="45" />
+                        </svg>
+                        <div class="rate-text" id="mastery-rate">0%</div>
+                    </div>
+                    <p>掌握率</p>
+                </div>
+            </div>
+
+            <div class="unknown-words-section">
+                <h3>未掌握的单词 (<span id="unknown-words-count">0</span>)</h3>
+                <div class="filter-bar">
+                    <input type="text" id="filter-input" placeholder="搜索单词...">
+                    <button id="export-btn" class="secondary-btn">
+                        <span>导出列表</span>
+                    </button>
+                </div>
+                <div class="unknown-words-list" id="unknown-words-list">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button id="review-unknown-btn" class="primary-btn">
+                    <span>复习未掌握单词</span>
+                </button>
+                <button id="new-check-btn" class="secondary-btn">
+                    <span>开始新检查</span>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/sheets.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
